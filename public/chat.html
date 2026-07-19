@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat - Ace Chat</title>
+<link rel="stylesheet" href="css/chat.css">
+</head>
+<body>
+<div class="chat-container">
+  <header class="chat-header">
+    <button class="back" onclick="location.href='home.html'">←</button>
+    <div class="peer" onclick="location.href='profile.html?user=' + peerId">
+      <div class="avatar" id="peerAvatar">?</div>
+      <div class="peer-info">
+        <h3 id="peerName">...</h3>
+        <p id="peerStatus">online</p>
+      </div>
+    </div>
+  </header>
+
+  <ul id="messages"></ul>
+
+  <div id="typing" class="typing-indicator" hidden>
+    <span></span><span></span><span></span>
+  </div>
+
+  <form id="form" class="composer">
+    <label class="attach" title="Kirim gambar/file">
+      📎
+      <input type="file" id="fileInput" accept="image/*,video/*,.pdf,.doc,.docx,.txt" hidden>
+    </label>
+    <input id="input" placeholder="Ketik pesan..." autocomplete="off">
+    <button type="submit" class="send">➤</button>
+  </form>
+  <div id="uploadStatus" class="upload-status" hidden>Mengunggah...</div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/chat.js"></script>
+</body>
+</html>

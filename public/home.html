@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ace Chat</title>
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo" onclick="location.href='profile.html'" style="cursor:pointer">
+      <h2>Ace Chat</h2>
+      <p id="me">Realtime Messenger</p>
+    </div>
+    <div class="header-menu">
+      <button id="addFriend">+</button>
+      <button id="logoutBtn" title="Keluar">⏻</button>
+    </div>
+  </header>
+  <div class="search">
+    <input type="text" placeholder="Cari chat..." id="search">
+  </div>
+  <div id="chatList"></div>
+  <div id="empty" class="empty-state" hidden>
+    <div class="empty-illustration">💬</div>
+    <h3>Belum ada percakapan</h3>
+    <p>Mulai chat dengan menambahkan teman menggunakan <strong>User ID</strong> Anda.</p>
+    <ol class="empty-steps">
+      <li>Bagikan <strong>User ID</strong> Anda ke teman (lihat di Profil).</li>
+      <li>Tekan tombol <strong>+</strong> untuk menambahkan teman.</li>
+      <li>Klik nama teman untuk mulai mengobrol.</li>
+    </ol>
+    <button id="startChatBtn" class="empty-cta">+ Tambah Teman & Mulai Chat</button>
+  </div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+database/*.db
+database/*.db-journal
+database/*.db-wal
+.env
+uploads/*
+!uploads/.gitkeep
+npm-debug.log
+.DS_Store
+*.log

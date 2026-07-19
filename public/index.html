@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ace Chat</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="auth-container">
+  <h1>Ace Chat</h1>
+  <p class="sub">Realtime Messenger</p>
+
+  <div class="tabs">
+    <button id="tabLogin" class="active" onclick="switchTab('login')">Masuk</button>
+    <button id="tabRegister" onclick="switchTab('register')">Daftar</button>
+  </div>
+
+  <form id="loginForm">
+    <input id="login_user_id" placeholder="User ID (ACE123456)" autocomplete="off" required>
+    <input id="login_password" type="password" placeholder="Password" required>
+    <button type="submit">Masuk</button>
+    <p id="loginError" class="error"></p>
+  </form>
+
+  <form id="registerForm" hidden>
+    <input id="register_username" placeholder="Nama pengguna" autocomplete="off" required>
+    <input id="register_password" type="password" placeholder="Password" required>
+    <button type="submit">Daftar</button>
+    <p id="registerError" class="error"></p>
+    <p class="hint">Setelah daftar, User ID Anda akan ditampilkan. Bagikan ke teman untuk chat.</p>
+  </form>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+  if (localStorage.getItem("token")) location.href = "home.html";
+
+  function switchTab(tab) {
+    const isLogin = tab === "login";
+    document.getElementById("loginForm").hidden = !isLogin;
+    document.getElementById("registerForm").hidden = isLogin;
+    document.getElementById("tabLogin").classList.toggle("active", isLogin);
+    document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("loginError");
+    err.textContent = "";
+    try {
+      const res = await api("/api/auth/login", "POST", {
+        user_id: document.getElementById("login_user_id").value.trim().toUpperCase(),
+        password: document.getElementById("login_password").value,
+      });
+      localStorage.setItem("token", res.token);
+      localStorage.setItem("user", JSON.stringify(res.user));
+      location.href = "home.html";
+    } catch (e) {
+      err.textContent = e.message;
+    }
+  });
+
+  document.getElementById("registerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("registerError");
+    err.textContent = "";
+    try {
+      const res = await api("/api/auth/register", "POST", {
+        username: document.getElementById("register_username").value.trim(),
+        password: document.getElementById("register_password").value,
+      });
+      localStorage.setItem("token", res.token);
+      localStorage.setItem("user", JSON.stringify(res.user));
+      const share = prompt(
+        "Akun dibuat!\nUser ID Anda: " + res.user.user_id + "\n\nBagikan User ID ini ke teman Anda agar bisa saling chat.\nTekan OK untuk lanjut ke daftar chat.",
+        res.user.user_id
+      );
+      location.href = "home.html";
+    } catch (e) {
+      err.textContent = e.message;
+    }
+  });
+</script>
+</body>
+</html>
