@@ -1,45 +1,76 @@
 # Ace Chat
 
-Aplikasi chat realtime ala WhatsApp dibangun dengan **Node.js**, **Express**, **Socket.IO**, dan **SQLite**.
+Aplikasi messenger modern realtime terinspirasi WhatsApp, Telegram, Discord & Messenger.
+Dibangun dengan **Node.js**, **Express**, **Socket.IO**, **SQLite**, **HTML5/CSS3/Vanilla JS** (tanpa framework UI).
 
-## Fitur
+## Fitur Utama
 
-- Autentikasi (register / login) dengan JWT + password hashing (bcrypt)
-- User ID unik otomatis (format `ACE######`) untuk menambah teman
-- Daftar teman dengan preview pesan terakhir & badge unread
-- Chat 1-1 realtime via Socket.IO (private room per user)
-- Typing indicator & read receipt
-- Upload media (gambar/file, max 10 MB) via multer
-- Halaman profil dengan tombol salin User ID
-- Presence (online / offline)
+- **Autentikasi** JWT + bcrypt (register / login)
+- **User ID unik** otomatis (`ACE######`) untuk menambah teman
+- **Friend Request Flow**: cari → preview → kirim → terima/tolak → otomatis jadi teman + buat ruang chat
+- **Home Hub**: profil, avatar, online status, search, notifikasi, settings, FAB, chat list, friend list, friend requests, online friends, favorit, recent chats, story/status, bottom nav, typing indicator, unread badge, last message, read receipts, online indicator
+- **Chat realtime**: private & grup, typing, read receipts, delivered, online/last-seen, emoji, gambar, file, video
+- **Grup**: buat grup, tambah/keluarkan anggota, deskripsi, avatar
+- **Profil**: edit nama/status/avatar, salin User ID, QR (visual), logout
+- **Notifikasi**: permintaan pertemanan, pesan, undangan grup
+- **UI**: modern, rounded, animasi, ripple, skeleton loading, dark mode, mobile-first
 
-## Struktur Project
+## Struktur Project (Express MVC)
 
 ```
 chat-app/
-├── server.js              # Entry point: Express + Socket.IO + mount routes
-├── .env                   # PORT, JWT_SECRET, DB_PATH
+├── server.js                     # Entry: Express + Socket.IO + mount routes
+├── .env                          # PORT, JWT_SECRET, DB_PATH
 ├── database/
-│   └── db.js              # Koneksi SQLite + schema (users, friends, messages)
-├── routes/
-│   ├── auth.js            # /api/auth  -> register, login, me
-│   ├── friends.js         # /api/friends -> list, add, search
-│   ├── messages.js        # /api/messages/:friendId -> history
-│   └── upload.js          # /api/upload -> upload media
+│   └── db.js                     # SQLite + schema (FK)
+├── models/                       # Data access layer
+│   ├── user.model.js
+│   ├── friend.model.js
+│   ├── friendRequest.model.js
+│   ├── conversation.model.js
+│   ├── message.model.js
+│   ├── notification.model.js
+│   └── group.model.js
+├── controllers/                  # Business logic
+│   ├── auth.controller.js
+│   ├── user.controller.js
+│   ├── friend.controller.js
+│   ├── friendRequest.controller.js
+│   ├── conversation.controller.js
+│   ├── message.controller.js
+│   ├── group.controller.js
+│   ├── notification.controller.js
+│   ├── search.controller.js
+│   └── upload.controller.js
+├── routes/                       # Thin routers (MVC)
+│   ├── auth.js  users.js  friends.js  friendRequests.js
+│   ├── conversations.js  messages.js  groups.js
+│   ├── notifications.js  search.js  upload.js
+├── middlewares/
+│   ├── auth.js                   # JWT validator (REST)
+│   ├── validate.js               # sanitasi input (XSS-safe, SQL-injection via parameterized)
+│   └── upload.js                 # multer config
 ├── socket/
-│   └── index.js           # Handler Socket.IO (auth, private msg, typing, read, presence)
-├── middleware/
-│   └── auth.js            # Validasi JWT untuk REST API
+│   ├── index.js                  # Socket.IO orchestrator + auth
+│   └── emit.js                   # emit helper (toUser / toConversation)
 ├── public/
-│   ├── index.html         # Halaman utama (login/daftar terpadu)
-│   ├── home.html          # Daftar chat
-│   ├── chat.html          # Room chat 1-1
-│   ├── profile.html       # Profil + salin User ID
-│   ├── addfriend.html     # Tambah teman
-│   ├── css/               # style, home, chat, profile, addfriend
-│   └── js/                # auth, home, chat, profile, addfriend
-└── uploads/               # File media hasil upload
+│   ├── index.html  home.html  chat.html
+│   ├── addfriend.html  profile.html
+│   ├── friends.html  groups.html  notifications.html
+│   ├── css/  (app.css + per-page)
+│   └── js/   (app.js + per-page + qr.js)
+└── uploads/                      # media hasil upload
 ```
+
+## Database (SQLite, foreign keys ON)
+
+`users`, `friends`, `friend_requests`, `conversations`, `conversation_members`,
+`messages`, `groups`, `group_members`, `notifications`.
+
+- Percakapan 1-1 & grup disatukan ke `conversations` (type `private`/`group`) +
+  `conversation_members` + `messages(conversation_id, ...)`.
+- `friend_requests` menyimpan status `pending/accepted/rejected/cancelled`.
+- `notifications` mencatat friend_request, friend_accepted, group_invite, message.
 
 ## Cara Menjalankan
 
@@ -50,166 +81,66 @@ npm start
 # buka http://localhost:3000
 ```
 
-Cara pakai:
-1. Buka `http://localhost:3000` → halaman utama (`index.html`).
-2. Klik **Daftar**, isi nama & password → dapat User ID (mis. `ACE12AB34`).
-3. Bagikan User ID ke teman, atau tambahkan lewat **Tambah Teman**.
-4. Klik nama di daftar chat untuk mulai mengobrol.
-5. Klik logo "Ace Chat" di atas untuk ke **Profil** & menyalin User ID.
+1. Buka `http://localhost:3000` → Daftar (isi nama & password) → dapat **User ID**.
+2. Bagikan User ID ke teman, atau tambahkan lewat **Tambah Teman** (`addfriend.html`).
+3. Cari User ID → lihat preview → **Kirim Permintaan**.
+4. Penerima membuka **Notifikasi / Permintaan** → **Terima**.
+5. Otomatis tercipta ruang chat → klik untuk mulai mengobrol.
+6. Profil: edit nama/status/avatar, salin User ID, lihat QR, logout.
 
-## Endpoint API
+## REST API
+
+Semua endpoint (kecuali `/api/auth/register` & `/api/auth/login`) butuh header:
+`Authorization: Bearer <token>`.
 
 | Method | Path | Keterangan |
 |--------|------|------------|
-| POST | `/api/auth/register` | Daftar (username, password) |
-| POST | `/api/auth/login` | Login (user_id, password) |
-| GET | `/api/auth/me` | Profil user (butuh token) |
-| GET | `/api/friends` | Daftar teman (butuh token) |
-| POST | `/api/friends/add` | Tambah teman (user_id) |
-| GET | `/api/friends/search/:user_id` | Cari user |
-| GET | `/api/messages/:friendId` | History chat 1-1 |
-| POST | `/api/upload/upload` | Upload media (multipart) |
+| POST | `/api/auth/register` | Daftar |
+| POST | `/api/auth/login` | Login |
+| GET | `/api/auth/me` | Profil saya |
+| GET/PUT | `/api/users/me` | Lihat/update profil |
+| POST | `/api/users/me/avatar` | Upload avatar (multipart) |
+| GET | `/api/users/search` | Cari user (nama/id) |
+| GET | `/api/friends` | Daftar teman |
+| GET | `/api/friends/favorites` | Teman favorit |
+| GET | `/api/friends/online` | Teman online |
+| PUT | `/api/friends/:id/favorite` | Toggle favorit |
+| DELETE | `/api/friends/:id` | Hapus teman |
+| GET | `/api/friend-requests/search/:id` | Cari + relasi |
+| POST | `/api/friend-requests/send` | Kirim permintaan |
+| GET | `/api/friend-requests/incoming` | Permintaan masuk |
+| GET | `/api/friend-requests/outgoing` | Permintaan terkirim |
+| POST | `/api/friend-requests/:id/respond` | Terima/tolak |
+| DELETE | `/api/friend-requests/:id/cancel` | Batalkan |
+| GET | `/api/conversations` | Daftar percakapan |
+| GET/POST | `/api/conversations/group` | Percakapan grup baru |
+| GET | `/api/conversations/:id` | Detail percakapan |
+| GET | `/api/messages/:id` | Riwayat pesan |
+| POST | `/api/messages/:id/read` | Tandai dibaca |
+| PATCH/DELETE | `/api/messages/:id/:msgId` | Edit/hapus pesan |
+| GET/POST | `/api/groups` | List/buat grup |
+| GET/PUT/DELETE | `/api/groups/:id` | Detail/edit/hapus grup |
+| POST/DELETE | `/api/groups/:id/members[/:uid]` | Add/kick anggota |
+| GET | `/api/notifications` | List notifikasi |
+| POST | `/api/notifications/read-all` | Tandai semua dibaca |
+| POST | `/api/notifications/:id/read` | Tandai dibaca |
+| GET | `/api/search?q=` | Cari teman/chat/grup |
+| POST | `/api/upload/media` | Upload media ke percakapan |
 
-Semua endpoint `POST/GET` di atas (kecuali register/login) butuh header:
-`Authorization: Bearer <token>`.
+### Socket.IO Events
 
-### Event Socket.IO
-- `private_message` `{ receiverId, text, mediaPath?, mediaType? }`
-- `typing` `{ receiverId, isTyping }`
-- `message_read` `{ senderId }`
-- `presence` `{ userId, online }` (broadcast)
-- `private_message` / `typing` / `message_read` (diterima)
+- Client → Server: `send_message` `{conversationId,text,mediaPath,mediaType}`, `typing`, `mark_read`, `join_conversation`, `request_presence`
+- Server → Client: `new_message`, `typing`, `read_receipt`, `messages_delivered`, `presence`, `friend_request_received`, `friend_request_accepted`, `friend_request_cancelled`, `group_invite`, `notification_count`, `message_edited`, `message_deleted`
 
-Socket terhubung dengan auth: `io({ auth: { token } })`.
+Socket terhubung dengan `io({ auth: { token } })`. Room: `user_<id>`, `conversation_<id>`.
 
 ## Keamanan
 
-- Password di-hash dengan bcrypt.
-- Token JWT untuk autentikasi REST & Socket.
-- File upload dibatasi 10 MB.
-- **Penting:** ganti `JWT_SECRET` di `.env` sebelum production.
-
----
-
-## 🎨 Desain UI/UX
-
-Tema **Biru & Putih** yang bersih dan profesional (inspirasi dari aplikasi chat modern).
-
-| Elemen | Gaya |
-|--------|------|
-| Warna utama | Biru `#1e63d0` / `#2f80ed` (gradient) |
-| Latar | Putih `#ffffff` & abu-terang `#f1f5f9` |
-| Bubble saya | Gradient biru, teks putih |
-| Bubble lawan | Putih, teks gelap |
-| Avatar | Lingkaran biru dengan inisial |
-| Aksen | Biru untuk tombol, badge, indikator online |
-
-**File CSS:**
-- `css/style.css` — halaman auth (login/daftar) + landing
-- `css/home.css` — daftar chat
-- `css/chat.css` — ruang chat (bubble, typing, composer)
-- `css/profile.css` — profil & salin User ID
-- `css/addfriend.css` — tambah teman
-
-Desain responsif (max-width 480px) sehingga nyaman di mobile maupun desktop.
-
----
-
-## 🚀 Cara Memulai Chat (Langkah demi Langkah)
-
-1. Jalankan server: `npm start`, buka `http://localhost:3000`.
-2. **Daftar** akun pertama (isi nama & password). Setelah daftar, **User ID**
-   (mis. `ACE12AB34`) akan ditampilkan — **salin/share kan ke teman Anda**.
-3. Teman Anda lakukan hal yang sama (daftar → dapat User ID sendiri).
-4. Dari halaman utama, klik **(+)** → masukkan **User ID Anda** → **Cari** → **Tambah**.
-   (cukup satu pihak yang add, relasi dibuat dua arah otomatis)
-5. Setelah "✓ Ditambahkan", Anda otomatis kembali ke daftar chat.
-6. Klik nama teman → ketik pesan → **Kirim**. Pesan muncul realtime di sisi penerima.
-7. Untuk menyalin User ID sendiri kapan saja: klik logo **"Ace Chat"** (atas kiri)
-   → halaman Profil → tombol **Salin** di samping User ID.
-
-> ⚠️ Chat **hanya bisa berjalan jika server (`npm start`) sedang hidup** di terminal
-> yang tetap terbuka. Jika server dimatikan/terminate, browser mendapat
-> "connection refused" dan pesan tidak terkirim.
-
----
-
-## ⚠️ Known Issues
-
-- **Tidak bisa memulai chat** biasanya disebabkan oleh:
-  1. Server tidak jalan (lihat catatan di atas).
-  2. Belum saling add sebagai teman (harus add dulu lewat User ID).
-  3. Membuka `chat.html` langsung tanpa `?friend=<id>` → otomatis redirect ke home.
-- Multi-tab: tiap tab membuka socket sendiri (sudah didukung via `Set` per user).
-- Presence masih menggunakan broadcast global sederhana; status awal diambil
-  lewat event `request_presence` saat membuka chat.
-- `GET /api/messages/:friendId` sudah divalidasi harus sesama teman (403 jika bukan).
-
----
-
-## 📋 Plan Pengembangan (Roadmap)
-
-Status: ✅ selesai · 🔄 berjalan · 📋 rencana · 🆕 belum mulai
-
-### ✅ Fase 1 — Fondasi (SELESAI)
-- [x] Setup Express + Socket.IO + SQLite (`database/db.js`)
-- [x] Skema DB: `users`, `friends`, `messages`
-- [x] Konfigurasi `.env` (PORT, JWT_SECRET, DB_PATH)
-- [x] Refactor `server.js` (mount routes + socket)
-
-### ✅ Fase 2 — Autentikasi & REST API (SELESAI)
-- [x] `POST /api/auth/register` (bcrypt + JWT)
-- [x] `POST /api/auth/login`
-- [x] `GET /api/auth/me`
-- [x] Middleware JWT (`middleware/auth.js`)
-- [x] `GET/POST /api/friends` (list, add dua arah, search)
-- [x] `GET /api/messages/:friendId` (history + validasi pertemanan)
-
-### ✅ Fase 3 — Realtime Chat (SELESAI)
-- [x] Auth socket via JWT, private room `user_<id>`
-- [x] `private_message` (simpan DB + emit ke penerima)
-- [x] `typing` indicator
-- [x] `message_read` (read receipt centang ✓→✓✓ biru)
-- [x] `presence` + `request_presence` (status online)
-- [x] Multi-tab aman (`Map<userId, Set<socketId>>`)
-
-### ✅ Fase 4 — Frontend Functional (SELESAI)
-- [x] `index.html` sebagai halaman utama (login/daftar terpadu)
-- [x] `home.html` — daftar chat + search + badge unread + avatar online
-- [x] `chat.html` — bubble, date divider, typing, composer + attach
-- [x] `profile.html` — salin User ID
-- [x] `addfriend.html` — cari & tambah teman (auto-redirect ke home)
-- [x] `js/auth.js` helper (`api`, `requireAuth`, `logout`)
-
-### ✅ Fase 5 — Media & UI (SELESAI)
-- [x] Upload media (`multer`, max 10 MB) + emit realtime
-- [x] Redesign UI/UX tema **Biru & Putih** profesional (semua CSS)
-
----
-
-### 📋 Fase 6 — Perbaikan Kualitas (RENCANA BERIKUTNYA)
-Prioritas tinggi, berdasarkan review kode:
-- [ ] **#1 Timestamp timezone** — `created_at` lokal SQLite dianggap UTC di JS → waktu meleset.
-      Solusi: simpan Unix epoch (`strftime('%s','now')`) atau ISO 8601.
-- [ ] **#2 Presence efisien** — ganti `io.emit` global → emit ke room teman (`user_X`).
-- [ ] **#3 Real-time unread badge** — emit event `new_message` ke room penerima agar
-      badge di home update tanpa reload.
-- [ ] **#4 Offline queue** — simpan ke DB dulu sebelum emit; kirim ulang bila socket putus.
-
-### 🆕 Fase 7 — Fitur WhatsApp-like (BELUM MULAI)
-- [ ] Edit / delete pesan
-- [ ] Pagination history (`?before=id&limit=30`)
-- [ ] Last-seen persisten ("terakhir dilihat ...")
-- [ ] Indikator "terkirim" vs "terbaca" akurat di multi-device
-
-### 🆕 Fase 8 — Advanced (BELUM MULAI)
-- [ ] Group chat (tabel `groups` + `group_members`, room `group_X`)
-- [ ] Notifikasi browser saat tab background
-- [ ] Rate limiting & validasi input server-side
-- [ ] Pencarian pesan dalam percakapan
-- [ ] Deployment (PM2 / Docker)
-
----
+- Password di-hash bcrypt.
+- JWT untuk autentikasi REST & Socket.
+- Input divalidasi & disanitasi (`middleware/validate.js`); query selalu parameterized (SQL-injection safe); output di-escape (XSS-safe).
+- Upload dibatasi 15 MB (hanya melalui endpoint terautentikasi & member percakapan).
+- **Ganti `JWT_SECRET` di `.env` sebelum production.**
 
 ## Lisensi
 

@@ -5,7 +5,7 @@ function authMiddleware(req, res, next) {
   const token = header.startsWith("Bearer ") ? header.slice(7) : null;
 
   if (!token) {
-    return res.status(401).json({ error: "Token tidak ditemukan" });
+    return res.status(401).json({ success: false, message: "Token tidak ditemukan" });
   }
 
   try {
@@ -13,7 +13,7 @@ function authMiddleware(req, res, next) {
     req.userId = decoded.userId;
     next();
   } catch (err) {
-    return res.status(401).json({ error: "Token tidak valid" });
+    return res.status(401).json({ success: false, message: "Token tidak valid" });
   }
 }
 

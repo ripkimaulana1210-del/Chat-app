@@ -2,42 +2,51 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1e63d0">
 <title>Chat - Ace Chat</title>
+<link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/chat.css">
 </head>
 <body>
-<div class="chat-container">
-  <header class="chat-header">
-    <button class="back" onclick="location.href='home.html'">←</button>
-    <div class="peer" onclick="location.href='profile.html?user=' + peerId">
-      <div class="avatar" id="peerAvatar">?</div>
-      <div class="peer-info">
-        <h3 id="peerName">...</h3>
-        <p id="peerStatus">online</p>
+<div class="app-shell chat-shell" id="shell">
+
+  <header class="appbar chat-bar">
+    <button class="icon-btn ripple" onclick="history.back()" title="Kembali" style="background:rgba(255,255,255,.16)">←</button>
+    <div class="peer" id="peerBox" style="flex:1;cursor:pointer;display:flex;align-items:center;gap:10px;min-width:0">
+      <div id="peerAvatar" class="avatar sm"></div>
+      <div class="ab-title" style="flex:1;min-width:0">
+        <h1 id="peerName" style="font-size:16px">…</h1>
+        <p id="peerStatus" style="font-size:12px;opacity:.85">memuat…</p>
       </div>
+    </div>
+    <div class="ab-actions">
+      <button class="icon-btn ripple" id="callBtn" title="Panggilan">📞</button>
+      <button class="icon-btn ripple" id="infoBtn" title="Info">ℹ️</button>
     </div>
   </header>
 
-  <ul id="messages"></ul>
+  <ul class="messages scroll" id="messages"></ul>
 
-  <div id="typing" class="typing-indicator" hidden>
-    <span></span><span></span><span></span>
-  </div>
+  <div id="typing" class="typing-row hidden"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span id="typingName"></span></div>
 
-  <form id="form" class="composer">
-    <label class="attach" title="Kirim gambar/file">
-      📎
-      <input type="file" id="fileInput" accept="image/*,video/*,.pdf,.doc,.docx,.txt" hidden>
+  <!-- emoji picker -->
+  <div class="emoji-bar hidden" id="emojiBar"></div>
+
+  <form class="composer" id="form">
+    <button type="button" class="comp-btn ripple" id="emojiBtn" title="Emoji">😊</button>
+    <label class="comp-btn ripple" title="Lampiran">📎
+      <input type="file" id="fileInput" accept="image/*,video/*,.pdf,.doc,.docx,.txt,.zip" hidden>
     </label>
-    <input id="input" placeholder="Ketik pesan..." autocomplete="off">
-    <button type="submit" class="send">➤</button>
+    <input id="input" placeholder="Ketik pesan…" autocomplete="off">
+    <button type="submit" class="send-btn ripple" id="sendBtn">➤</button>
   </form>
-  <div id="uploadStatus" class="upload-status" hidden>Mengunggah...</div>
+  <div id="uploadStatus" class="upload-status hidden">Mengunggah…</div>
+
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
-<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
 <script src="js/chat.js"></script>
 </body>
 </html>

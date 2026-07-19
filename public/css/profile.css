@@ -1,111 +1,34 @@
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: "Segoe UI", -apple-system, Roboto, Helvetica, Arial, sans-serif;
-  background: #f1f5f9;
-  color: #1a1f36;
-  min-height: 100vh;
+.profile-card { text-align: center; padding: 32px 20px 18px; position: relative; }
+.profile-card .avatar.lg { margin: 0 auto 14px; box-shadow: var(--shadow-md); border: 3px solid var(--surface); }
+.change-avatar {
+  position: absolute; top: 90px; left: 50%; margin-left: 28px;
+  width: 34px; height: 34px; border-radius: 50%; background: var(--primary-grad); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 14px; box-shadow: var(--shadow-sm);
+  transition: transform .12s;
 }
-.prof-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 18px;
-  background: linear-gradient(135deg, #1e63d0 0%, #2f80ed 100%);
-  color: #fff;
-}
-.prof-header button {
-  background: none;
-  border: none;
-  color: #fff;
-  font-size: 22px;
-  cursor: pointer;
-  line-height: 1;
-}
-.prof-header h2 { font-size: 17px; font-weight: 600; }
+.change-avatar:active { transform: scale(.9); }
+.profile-card h3 { font-size: 20px; font-weight: 700; }
+.profile-card .status { font-size: 13px; color: var(--text-soft); margin-top: 4px; }
 
-.profile-card {
-  text-align: center;
-  padding: 40px 20px 20px;
-}
-.profile-card .avatar {
-  width: 88px;
-  height: 88px;
-  margin: 0 auto 14px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #2f80ed 0%, #1e63d0 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 36px;
-  font-weight: 700;
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(30, 99, 208, 0.3);
-}
-.profile-card h3 { font-size: 20px; color: #1a1f36; }
-.profile-card .status { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+.qr-section { text-align: center; padding: 18px 20px 26px; }
+#qrCanvas { background: #fff; border-radius: 16px; padding: 10px; box-shadow: var(--shadow-sm); margin: 0 auto; border: 1px solid var(--border); }
+.qr-cap { font-size: 12px; color: var(--text-soft); margin: 10px 0 14px; }
+.copy-row { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.copy-row code { background: var(--surface-2); padding: 11px 14px; border-radius: 12px; font-size: 16px; letter-spacing: 2px; font-weight: 700; color: var(--primary-2); }
+.copy-row button { background: var(--primary-grad); color: #fff; padding: 11px 18px; border-radius: 12px; font-weight: 600; font-size: 13px; }
 
-.field {
-  margin: 20px 18px;
-  background: #fff;
-  padding: 20px;
-  border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(15, 35, 80, 0.06);
+#editSection { padding: 4px 16px 16px; animation: fadeIn .25s var(--ease); }
+
+.menu-list { padding: 8px 12px 20px; }
+.menu-item {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  padding: 15px 16px; border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--text);
+  transition: background .15s;
 }
-.field label {
-  display: block;
-  font-size: 11px;
-  color: #94a3b8;
-  margin-bottom: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  font-weight: 600;
-}
-.copy-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.copy-row code {
-  flex: 1;
-  background: #f1f5f9;
-  padding: 12px 14px;
-  border-radius: 10px;
-  font-size: 16px;
-  letter-spacing: 1.5px;
-  font-weight: 600;
-  color: #1e63d0;
-  user-select: all;
-}
-.copy-row button {
-  background: #1e63d0;
-  color: #fff;
-  border: none;
-  padding: 12px 18px;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-  transition: background 0.2s;
-}
-.copy-row button:hover { background: #1854b8; }
-.copied {
-  color: #16a34a;
-  font-size: 12px;
-  margin-top: 10px;
-  font-weight: 600;
-}
-.logout-btn {
-  display: block;
-  width: calc(100% - 36px);
-  margin: 20px 18px;
-  padding: 14px;
-  background: #fff;
-  color: #e53e3e;
-  border: 1.5px solid #fecaca;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.logout-btn:hover { background: #fef2f2; }
+.menu-item:hover { background: var(--surface-2); }
+.menu-item:active { background: var(--surface-3); }
+.menu-item span { font-size: 18px; width: 24px; text-align: center; }
+
+#otherInfo { padding: 8px 16px 24px; }
+#otherInfo .field { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+#otherInfo .field label { font-size: 11px; }

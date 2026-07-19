@@ -4,22 +4,25 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 const { Server } = require("socket.io");
 
-dotenv.config();
-
 const authRoutes = require("./routes/auth");
 const friendRoutes = require("./routes/friends");
+const friendRequestRoutes = require("./routes/friendRequests");
+const conversationRoutes = require("./routes/conversations");
 const messageRoutes = require("./routes/messages");
-const uploadRoutes = require("./routes/upload");
 const groupRoutes = require("./routes/groups");
+const notificationRoutes = require("./routes/notifications");
+const userRoutes = require("./routes/users");
+const searchRoutes = require("./routes/search");
+const uploadRoutes = require("./routes/upload");
+
 const { initSocket } = require("./socket");
-const { all } = require("./database/db");
-const authMiddleware = require("./middleware/auth");
+const emit = require("./socket/emit");
+
+dotenv.config();
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: { origin: "*" },
-});
+const io = new Server(server, { cors: { origin: "*" } });
 
 app.use(cors());
 app.use(express.json());
@@ -29,40 +32,32 @@ app.use("/uploads", express.static("uploads"));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/friends", friendRoutes);
+app.use("/api/friend-requests", friendRequestRoutes);
+app.use("/api/conversations", conversationRoutes);
 app.use("/api/messages", messageRoutes);
-app.use("/api/upload", uploadRoutes);
 app.use("/api/groups", groupRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/search", searchRoutes);
+app.use("/api/upload", uploadRoutes);
 
-// U14: pencarian pesan dalam percakapan 1-1
-app.get("/api/search", authMiddleware, async (req, res) => {
-  try {
-    const q = req.query.q || "";
-    const friendId = parseInt(req.query.friendId, 10);
-    if (!friendId) return res.status(400).json({ error: "friendId wajib" });
-    const rows = await all(
-      `SELECT id, sender_id, receiver_id, text, created_at FROM messages
-       WHERE ((sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?))
-         AND text LIKE ? ORDER BY created_at DESC LIMIT 50`,
-      [req.userId, friendId, friendId, req.userId, "%" + q + "%"]
-    );
-    res.json({ results: rows });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Gagal mencari" });
-  }
-});
+app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
-app.get("/api/health", (req, res) => {
-  res.json({ status: "ok" });
-});
+app.get("/", (req, res) => res.redirect("/index.html"));
 
-app.get("/", (req, res) => {
-  res.redirect("/index.html");
-});
-
+/* ---- Wire socket emit helper into controllers ---- */
 initSocket(io);
+const socketEmit = {
+  toUser: emit.toUser,
+  toConversation: emit.toConversation,
+  toSocketRoom: emit.toSocketRoom,
+};
+require("./controllers/friendRequest.controller").setEmitter(socketEmit);
+require("./controllers/message.controller").setEmitter(socketEmit);
+require("./controllers/upload.controller").setEmitter(socketEmit);
+require("./controllers/group.controller").setEmitter(socketEmit);
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
   console.log(`Server berjalan di http://localhost:${PORT}`);
 });

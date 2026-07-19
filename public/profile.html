@@ -2,34 +2,59 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1e63d0">
 <title>Profil - Ace Chat</title>
+<link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/profile.css">
 </head>
 <body>
-<header class="prof-header">
-  <button onclick="location.href='home.html'">←</button>
-  <h2>Profil</h2>
-</header>
+<div class="app-shell">
 
-<div class="profile-card">
-  <div class="avatar" id="avatar">?</div>
-  <h3 id="username">...</h3>
-  <p id="status" class="status">...</p>
-</div>
+  <header class="appbar">
+    <button class="icon-btn ripple" onclick="history.back()" style="background:rgba(255,255,255,.16)">←</button>
+    <div class="ab-title"><h1 id="hdrTitle">Profil</h1><p id="hdrSub">Akun Anda</p></div>
+    <div class="ab-actions"><button class="icon-btn ripple" id="themeBtn" title="Tema">🌗</button></div>
+  </header>
 
-<div class="field">
-  <label>User ID</label>
-  <div class="copy-row">
-    <code id="userId">...</code>
-    <button id="copyBtn" onclick="copyId()">Salin</button>
+  <div class="scroll">
+    <div class="profile-card">
+      <div class="avatar lg" id="avatarBox">?</div>
+      <button class="change-avatar ripple" id="changeAvatar">📷</button>
+      <input type="file" id="avatarInput" accept="image/*" hidden>
+      <h3 id="username">…</h3>
+      <p id="status" class="status">…</p>
+    </div>
+
+    <div class="qr-section" id="qrSection">
+      <canvas id="qrCanvas" width="170" height="170"></canvas>
+      <p class="qr-cap">Pindai untuk menambahkan sebagai teman</p>
+      <div class="copy-row">
+        <code id="userId">…</code>
+        <button id="copyBtn" class="ripple">Salin</button>
+      </div>
+    </div>
+
+    <div id="editSection" class="hidden">
+      <div class="field"><label>Nama pengguna</label><input id="editName" maxlength="30"></div>
+      <div class="field"><label>Status / Bio</label><textarea id="editStatus" maxlength="140" rows="2"></textarea></div>
+      <button class="btn btn-primary ripple" id="saveBtn">Simpan Perubahan</button>
+    </div>
+
+    <div class="menu-list" id="menuList">
+      <button class="menu-item" onclick="toggleEdit()"><span>✏️</span> Edit Profil</button>
+      <button class="menu-item" onclick="showQR()"><span>🔳</span> Kode QR Saya</button>
+      <button class="menu-item" onclick="copyId()"><span>📋</span> Salin User ID</button>
+      <button class="menu-item" onclick="logout()"><span>⏻</span> Keluar</button>
+    </div>
+
+    <div id="otherInfo" class="hidden"></div>
   </div>
-  <p id="copied" class="copied" hidden>Tersalin!</p>
 </div>
 
-<button class="logout-btn" onclick="logout()">Keluar</button>
-
-<script src="js/auth.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/app.js"></script>
+<script src="js/qr.js"></script>
 <script src="js/profile.js"></script>
 </body>
 </html>

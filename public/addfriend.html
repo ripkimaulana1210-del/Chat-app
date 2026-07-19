@@ -2,22 +2,44 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tambah Teman</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1e63d0">
+<title>Tambah Teman - Ace Chat</title>
+<link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/addfriend.css">
 </head>
 <body>
-<header>
-  <button onclick="history.back()">←</button>
-  <h2>Tambah Teman</h2>
-</header>
-<div class="container">
-  <h3>Masukkan User ID</h3>
-  <input id="userid" type="text" placeholder="ACE123456">
-  <button id="search">Cari User</button>
-  <div id="result"><div class="empty">Belum ada pencarian</div></div>
+<div class="app-shell">
+
+  <header class="appbar">
+    <button class="icon-btn ripple" onclick="history.back()" style="background:rgba(255,255,255,.16)">←</button>
+    <div class="ab-title"><h1>Tambah Teman</h1><p>Hubungkan lewat User ID</p></div>
+  </header>
+
+  <div class="scroll">
+    <div class="af-body">
+      <div class="search-box" style="position:static">
+        <div class="si" id="siWrap">
+          <span>🔍</span>
+          <input id="userid" placeholder="Masukkan User ID (8 angka)" inputmode="numeric" autocomplete="off" maxlength="8">
+          <span class="clear" id="clearBtn">✕</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary ripple" id="searchBtn" style="margin:14px 16px;width:calc(100% - 32px)">Cari User</button>
+
+      <div id="result"></div>
+
+      <div class="af-hint">
+        <p>💡 <strong>User ID</strong> terdiri dari 8 angka, misal <code>58392018</code>. Minta teman membagikan User ID mereka, lalu cari di sini untuk mengirim permintaan pertemanan.</p>
+        <p style="margin-top:10px">User ID Anda: <code id="myId">-</code> <button class="mini-copy" id="copyMine">Salin</button></p>
+      </div>
+    </div>
+  </div>
 </div>
-<script src="js/auth.js"></script>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/app.js"></script>
 <script src="js/addfriend.js"></script>
 </body>
 </html>

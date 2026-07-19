@@ -2,46 +2,82 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1e63d0">
 <title>Ace Chat</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
-<div class="auth-container">
-  <h1>Ace Chat</h1>
-  <p class="sub">Realtime Messenger</p>
-
-  <div class="tabs">
-    <button id="tabLogin" class="active" onclick="switchTab('login')">Masuk</button>
-    <button id="tabRegister" onclick="switchTab('register')">Daftar</button>
+<div class="auth-wrap">
+  <div class="brand">
+    <div class="brand-logo">💬</div>
+    <h1>Ace Chat</h1>
+    <p>Messenger modern &amp; aman</p>
   </div>
 
-  <form id="loginForm">
-    <input id="login_user_id" placeholder="User ID (ACE123456)" autocomplete="off" required>
-    <input id="login_password" type="password" placeholder="Password" required>
-    <button type="submit">Masuk</button>
-    <p id="loginError" class="error"></p>
-  </form>
+  <div class="auth-card">
+    <div class="seg">
+      <button id="tabLogin" class="active" onclick="switchTab('login')">Masuk</button>
+      <button id="tabRegister" onclick="switchTab('register')">Daftar</button>
+    </div>
 
-  <form id="registerForm" hidden>
-    <input id="register_username" placeholder="Nama pengguna" autocomplete="off" required>
-    <input id="register_password" type="password" placeholder="Password" required>
-    <button type="submit">Daftar</button>
-    <p id="registerError" class="error"></p>
-    <p class="hint">Setelah daftar, User ID Anda akan ditampilkan. Bagikan ke teman untuk chat.</p>
-  </form>
+    <form id="loginForm">
+      <div class="field">
+        <label>User ID</label>
+        <input id="login_user_id" placeholder="58392018" inputmode="numeric" autocomplete="off" maxlength="8" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="login_password" type="password" placeholder="Password" required>
+      </div>
+      <button type="submit" class="btn btn-primary ripple">Masuk</button>
+      <p id="loginError" class="form-error"></p>
+    </form>
+
+    <form id="registerForm" hidden>
+      <div class="field">
+        <label>Nama pengguna</label>
+        <input id="register_username" placeholder="Nama lengkap" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="register_password" type="password" placeholder="Minimal 4 karakter" required>
+      </div>
+      <button type="submit" class="btn btn-primary ripple">Buat Akun</button>
+      <p id="registerError" class="form-error"></p>
+    </form>
+
+    <div id="registerSuccess" class="success-card hidden">
+      <div class="success-icon">🎉</div>
+      <h3>Akun berhasil dibuat!</h3>
+      <p>Bagikan <strong>User ID</strong> ini ke teman untuk mulai chat.</p>
+      <div class="copy-row">
+        <code id="newUserId">-</code>
+        <button type="button" id="copyNewId" class="ripple">Salin</button>
+      </div>
+      <button type="button" id="goHome" class="btn btn-primary ripple">Lanjut ke Ace Chat</button>
+    </div>
+  </div>
+
+  <p class="foot-note">Dengan menggunakan Ace Chat Anda menyetujui Ketentuan Layanan kami.</p>
 </div>
 
-<script src="js/auth.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/app.js"></script>
 <script>
+  applyTheme();
   if (localStorage.getItem("token")) location.href = "home.html";
 
   function switchTab(tab) {
     const isLogin = tab === "login";
     document.getElementById("loginForm").hidden = !isLogin;
     document.getElementById("registerForm").hidden = isLogin;
+    document.getElementById("registerSuccess").classList.add("hidden");
     document.getElementById("tabLogin").classList.toggle("active", isLogin);
     document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+    document.getElementById("loginError").textContent = "";
+    document.getElementById("registerError").textContent = "";
   }
 
   document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -50,7 +86,7 @@
     err.textContent = "";
     try {
       const res = await api("/api/auth/login", "POST", {
-        user_id: document.getElementById("login_user_id").value.trim().toUpperCase(),
+        user_id: document.getElementById("login_user_id").value.trim(),
         password: document.getElementById("login_password").value,
       });
       localStorage.setItem("token", res.token);
@@ -72,15 +108,25 @@
       });
       localStorage.setItem("token", res.token);
       localStorage.setItem("user", JSON.stringify(res.user));
-      const share = prompt(
-        "Akun dibuat!\nUser ID Anda: " + res.user.user_id + "\n\nBagikan User ID ini ke teman Anda agar bisa saling chat.\nTekan OK untuk lanjut ke daftar chat.",
-        res.user.user_id
-      );
-      location.href = "home.html";
+      document.getElementById("loginForm").hidden = true;
+      document.getElementById("registerForm").hidden = true;
+      document.getElementById("registerSuccess").classList.remove("hidden");
+      document.getElementById("newUserId").textContent = res.user.user_id;
     } catch (e) {
       err.textContent = e.message;
     }
   });
+
+  document.getElementById("copyNewId").addEventListener("click", () => {
+    const id = document.getElementById("newUserId").textContent;
+    navigator.clipboard.writeText(id).then(() => {
+      const b = document.getElementById("copyNewId");
+      b.textContent = "Tersalin!";
+      setTimeout(() => (b.textContent = "Salin"), 1500);
+    });
+  });
+
+  document.getElementById("goHome").addEventListener("click", () => (location.href = "home.html"));
 </script>
 </body>
 </html>
