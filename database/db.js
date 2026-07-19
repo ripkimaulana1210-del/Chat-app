@@ -2,7 +2,7 @@ const sqlite3 = require("sqlite3").verbose();
 const path = require("path");
 const fs = require("fs");
 
-const DB_PATH = process.env.DB_PATH || "./database/chat.db";
+const DB_PATH = process.env.DB_PATH || (process.env.RAILWAY_ENV ? "/data/chat.db" : "./database/chat.db");
 const dbDir = path.dirname(DB_PATH);
 if (!fs.existsSync(dbDir)) {
   fs.mkdirSync(dbDir, { recursive: true });
